@@ -1,0 +1,12 @@
+fn deepest() i64 {
+  rt 1
+}
+fn argument() i64 {
+  rt deepest()
+}
+fn receiver(x i64) {
+  assert(x == 2)
+}
+fn main() {
+  receiver(argument())
+}

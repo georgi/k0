@@ -1,0 +1,10 @@
+fn main() {
+  let x u32 = 3000000000
+  print(x + 3000000000)
+  print((x + 3000000000) == 1705032704)
+  let y i32 = -1
+  print(y + (-2147483648))
+  print((y + (-2147483648)) == 2147483647)
+  print(u64(0xffffffffffffffff))
+  print(u8(300), u64(-1))
+}

@@ -1,0 +1,1 @@
+{"trap":"div_zero","line":3,"msg":"division by zero","stack":[{"fn":"main","line":3}]}

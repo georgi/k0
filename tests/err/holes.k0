@@ -1,0 +1,12 @@
+st P { x f64 }
+fn scale(xs []f64, k f64) f64 {
+  mut lo = xs[0]
+  let hi = ??
+  let p = P{x: ??}
+  lo = lo * ??
+  if ?? { rt lo }
+  rt scale(??, k) + p.x + hi
+}
+fn main() {
+  print(scale([1.0], 2.0))
+}

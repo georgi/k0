@@ -1,0 +1,13 @@
+{"code":"E005","line":4,"col":18,"msg":"type_mismatch","expected":"!i32","got":"i64","fix":"ok(5)"}
+{"code":"E005","line":5,"col":18,"msg":"type_mismatch","expected":"?i32","got":"i64","fix":"some(5)"}
+{"code":"E005","line":9,"col":15,"msg":"type_mismatch","expected":"i32","got":"f64","fix":"i32(b)"}
+{"code":"E005","line":10,"col":13,"msg":"type_mismatch","expected":"i32","got":"f64","fix":"i32(b)"}
+{"code":"E005","line":11,"col":15,"msg":"type_mismatch","expected":"str","got":"i32","fix":"str(a)"}
+{"code":"E004","line":12,"col":11,"msg":"undefined","name":"undefined_name"}
+{"code":"E004","line":14,"col":17,"msg":"undefined","name":"cmt","fix":"cnt"}
+{"code":"E023","line":15,"col":11,"msg":"missing_field","name":"y","type":"i32"}
+{"code":"E009","line":16,"col":28,"msg":"unknown_field","name":"z","type":"P","fix":"x"}
+{"code":"E009","line":17,"col":9,"msg":"unknown_field","name":"w","type":"P","fix":"x"}
+{"code":"E009","line":18,"col":13,"msg":"unknown_field","name":"Blue","type":"Color"}
+{"code":"E007","line":19,"col":3,"msg":"arg_count","expected":"1","got":"2"}
+{"code":"E008","line":20,"col":3,"msg":"unknown_fn","name":"fooo"}

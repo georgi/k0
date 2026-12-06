@@ -1,0 +1,5 @@
+fn main() {
+  mut m = map<str,i64>()
+  m["a"] = 1
+  print(m["b"])
+}

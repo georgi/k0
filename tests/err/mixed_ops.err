@@ -1,0 +1,6 @@
+{"code":"E014","line":4,"col":11,"msg":"mixed_ops","got":"sum + x * 2","fix":"sum + (x * 2)"}
+{"code":"E014","line":5,"col":11,"msg":"mixed_ops","got":"x - 1 + sum","fix":"(x - 1) + sum"}
+{"code":"E014","line":6,"col":11,"msg":"mixed_ops","got":"a < c && c < 10 || x == 2","fix":"(a < c && c < 10) || x == 2"}
+{"code":"E014","line":8,"col":11,"msg":"mixed_ops","got":"1 < x < 3","fix":"(1 < x) < 3"}
+{"code":"E014","line":9,"col":11,"msg":"mixed_ops","got":"x & 3 << 1","fix":"x & (3 << 1)"}
+{"code":"E005","line":8,"col":19,"msg":"type_mismatch","expected":"b","got":"i64"}

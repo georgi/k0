@@ -1,0 +1,39 @@
+st Rec {
+  name str
+  n i64
+}
+
+fn work(i i64) i64 {
+  mut tmp = []i64()
+  lp j in 0..1000 { push(tmp, j + i) }
+  let s = "x" + str(i)
+  rt tmp[999] + s.len
+}
+
+fn find_big(xs []i64) i64 {
+  lp x in xs {
+    @arena {
+      let s = str(x) + "!"
+      if s.len > 3 { rt x }
+    }
+  }
+  rt -1
+}
+
+fn main() {
+  mut total = 0
+  let names = ["a", "bb"]
+  lp i in 0..2000 {
+    @arena {
+      total = total + work(i)
+      let n = names[i % 2]
+      total = total + n.len
+      if i == 1500 { bk }
+      if i % 2 == 0 { ct }
+      let r = Rec{name: n + "?", n: i}
+      total = (total + r.n) - r.n
+    }
+  }
+  print(total)
+  print(find_big([1, 22, 333, 4444]))
+}

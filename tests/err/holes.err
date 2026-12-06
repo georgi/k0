@@ -1,0 +1,5 @@
+{"code":"H001","line":4,"col":12,"expected":"unknown","in_scope":["xs:[]f64","k:f64","lo:f64"]}
+{"code":"H001","line":5,"col":16,"expected":"f64","in_scope":["xs:[]f64","k:f64","lo:f64","hi:?"]}
+{"code":"H001","line":6,"col":13,"expected":"f64","in_scope":["xs:[]f64","k:f64","lo:f64","hi:?","p:P"]}
+{"code":"H001","line":7,"col":6,"expected":"b","in_scope":["xs:[]f64","k:f64","lo:f64","hi:?","p:P"]}
+{"code":"H001","line":8,"col":12,"expected":"[]f64","in_scope":["xs:[]f64","k:f64","lo:f64","hi:?","p:P"]}

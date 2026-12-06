@@ -1,0 +1,6 @@
+fn main() {
+  let first = '
+  print(first)
+}
+fn tail() {
+  let last = 'x

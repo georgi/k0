@@ -1,0 +1,9 @@
+{"code":"E020","line":6,"col":8,"msg":"arena_escape","name":"rt"}
+{"code":"E020","line":18,"col":5,"msg":"arena_escape","name":"out"}
+{"code":"E020","line":19,"col":5,"msg":"arena_escape","name":"names"}
+{"code":"E020","line":20,"col":10,"msg":"arena_escape","name":"names"}
+{"code":"E020","line":21,"col":10,"msg":"arena_escape","name":"nums"}
+{"code":"E020","line":22,"col":5,"msg":"arena_escape","name":"m"}
+{"code":"E020","line":23,"col":11,"msg":"arena_escape","name":"names"}
+{"code":"E020","line":24,"col":5,"msg":"arena_escape","name":"r"}
+{"code":"E020","line":25,"col":17,"msg":"arena_escape","name":"names"}

@@ -1,0 +1,26 @@
+fn a() {
+  let x = 1;
+}
+fn b() {
+  mut y = 0
+  y += 2 * 3
+  while y < 3 { y = y + 1 }
+}
+fn c() i32 {
+  return 5
+}
+fn d() {
+  let z
+}
+fn e(x i32) {
+  if x > 1 { print(1) } else { print(2) }
+}
+func f() {}
+fn g() {
+  let q = (1 +
+}
+fn main() {
+  bk
+  let s = "abc
+  let t = 1 $ 2
+}

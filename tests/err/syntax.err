@@ -1,0 +1,11 @@
+{"code":"E002","line":24,"col":11,"msg":"unterminated_string"}
+{"code":"E001","line":25,"col":13,"msg":"unexpected_char","got":"$"}
+{"code":"E032","line":2,"col":12,"msg":"semicolon","got":";","fix":""}
+{"code":"E027","line":6,"col":5,"msg":"compound_assign","got":"y += 2 * 3","fix":"y = y + (2 * 3)"}
+{"code":"E028","line":7,"col":3,"msg":"foreign_keyword","got":"while","fix":"lp"}
+{"code":"E028","line":10,"col":3,"msg":"foreign_keyword","got":"return","fix":"rt"}
+{"code":"E024","line":13,"col":7,"msg":"uninitialized","name":"z"}
+{"code":"E028","line":16,"col":25,"msg":"foreign_keyword","got":"else","fix":"el"}
+{"code":"E028","line":18,"col":1,"msg":"foreign_keyword","got":"func","fix":"fn"}
+{"code":"E003","line":21,"col":1,"msg":"syntax","expected":"expression","got":"}"}
+{"code":"E003","line":25,"col":15,"msg":"syntax","expected":"newline","got":"2"}

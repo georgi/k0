@@ -1,0 +1,1 @@
+{"trap":"index_oob","line":2,"msg":"index 2, len 2","stack":[{"fn":"third","line":2},{"fn":"outer","line":6},{"fn":"main","line":10}]}

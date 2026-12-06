@@ -1,0 +1,33 @@
+// evaluation order is left to right
+fn say(s str, v i64) i64 {
+  print(s)
+  rt v
+}
+
+fn bump(mut xs []i64) i64 {
+  xs[0] = xs[0] + 100
+  rt 1
+}
+
+fn yes(s str) b {
+  print(s)
+  rt true
+}
+
+fn main() {
+  let a = say("a", 1) + say("b", 2) + say("c", 3)
+  print(a, say("d", 4), say("e", 5))
+  mut xs = [1, 2, 3]
+  let v = xs[0] + bump(xs)
+  print(v, xs[0])
+  xs[say("i", 1)] = say("v", 50)
+  print(xs[1])
+  if false && yes("no") { print("bad") }
+  if yes("l") && (say("r", 1) + say("s", 2)) == 3 { print("and ok") }
+  if true || yes("no2") { print("or ok") }
+  mut n = 0
+  lp say("cond", n) < 2 { n = n + 1 }
+  mut m = map<str,i64>()
+  m["k"] = say("mv", 7) + say("mw", 1)
+  print(m["k"])
+}

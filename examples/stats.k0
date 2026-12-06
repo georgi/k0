@@ -1,0 +1,25 @@
+st Stats {
+  min f64
+  max f64
+  avg f64
+}
+
+fn calc(xs []f64) !Stats {
+  if xs.len == 0 { rt err("empty") }
+  mut lo = xs[0]
+  mut hi = xs[0]
+  mut sum = 0.0
+  lp x in xs {
+    if x < lo { lo = x }
+    if x > hi { hi = x }
+    sum = sum + x
+  }
+  rt ok(Stats{min: lo, max: hi, avg: sum / f64(xs.len)})
+}
+
+fn main() !v {
+  let s = calc([3.5, 1.0, 4.25, 9.0])?
+  print("min", s.min, "max", s.max, "avg", s.avg)
+  let e = calc([]f64())
+  print("empty:", e.ok, e.err)
+}

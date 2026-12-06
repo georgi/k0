@@ -1,0 +1,3 @@
+{"code":"E002","line":2,"col":15,"msg":"unterminated_char"}
+{"code":"E002","line":6,"col":14,"msg":"unterminated_char"}
+{"code":"E003","line":6,"col":16,"msg":"syntax","expected":"expression","got":"newline"}

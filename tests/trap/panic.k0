@@ -1,0 +1,5 @@
+fn main() {
+  let x = 300.0
+  if x > 1000.0 { print(u8(x)) }
+  panic("custom \"msg\"")
+}

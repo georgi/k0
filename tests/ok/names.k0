@@ -1,0 +1,17 @@
+// names that are C keywords or libc names
+st FILE { int i64 }
+
+fn double(x i64) i64 { rt x * 2 }
+fn printf(x i64) i64 { rt x + 1 }
+fn v(b i64) i64 { rt b }
+
+fn main() i32 {
+  let int = 4
+  let b = double(int)
+  let w = v(printf(b))
+  let MAX = 3
+  let _t1 = 5
+  let f = FILE{int: 9}
+  print(int, b, w, MAX, _t1, f.int)
+  rt 7
+}

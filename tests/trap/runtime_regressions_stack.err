@@ -1,0 +1,1 @@
+{"trap":"assert","line":8,"msg":"assertion failed","stack":[{"fn":"receiver","line":8},{"fn":"main","line":11}]}

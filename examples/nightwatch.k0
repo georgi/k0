@@ -1,0 +1,488 @@
+// Nightwatch. A looping coastal light, drawn and GIF-encoded entirely in K0.
+// Run: build/k0 run examples/nightwatch.k0 build/nightwatch.gif
+st Canvas { w i64, h i64, pixels []u8 }
+
+fn dot(mut c Canvas, x i64, y i64, ink u8) {
+  if x >= 0 && x < c.w && y >= 0 && y < c.h {
+    c.pixels[(y * c.w) + x] = ink
+  }
+}
+
+// Half-open horizontal spans, shared by every filled shape.
+fn span(mut c Canvas, x0 i64, x1 i64, y i64, ink u8) {
+  if y < 0 || y >= c.h { rt }
+  let row = y * c.w
+  lp x in max(0, x0)..min(c.w, x1) { c.pixels[row + x] = ink }
+}
+
+fn box(mut c Canvas, x0 i64, y0 i64, x1 i64, y1 i64, ink u8) {
+  lp y in y0..y1 { span(c, x0, x1, y, ink) }
+}
+
+fn line(mut c Canvas, x0 i64, y0 i64, x1 i64, y1 i64, ink u8) {
+  let steps = max(abs(x1 - x0), abs(y1 - y0))
+  if steps == 0 {
+    dot(c, x0, y0, ink)
+    rt
+  }
+  lp i in 0..steps + 1 {
+    let x = x0 + (((x1 - x0) * i) / steps)
+    let y = y0 + (((y1 - y0) * i) / steps)
+    dot(c, x, y, ink)
+  }
+}
+
+// Scan-convert a convex polygon from alternating x/y coordinates.
+fn facet(mut c Canvas, xy []i64, ink u8) {
+  mut top = c.h
+  mut bottom = 0
+  let corners = xy.len / 2
+  lp i in 0..corners {
+    let y = xy[(2 * i) + 1]
+    top = min(top, y)
+    bottom = max(bottom, y)
+  }
+  lp y in max(0, top)..min(c.h, bottom) {
+    mut lo = c.w
+    mut hi = -1
+    lp i in 0..corners {
+      let j = ((i + 1) % corners) * 2
+      let k = i * 2
+      let a = xy[k + 1]
+      let z = xy[j + 1]
+      if y >= min(a, z) && y < max(a, z) {
+        let x = xy[k] + (((y - a) * (xy[j] - xy[k])) / (z - a))
+        lo = min(lo, x)
+        hi = max(hi, x)
+      }
+    }
+    span(c, lo, hi + 1, y, ink)
+  }
+}
+
+fn disc(mut c Canvas, cx i64, cy i64, radius i64, ink u8) {
+  lp dy in -radius..radius + 1 {
+    let dx = i64(sqrt(f64((radius * radius) - (dy * dy))))
+    span(c, cx - dx, cx + dx + 1, cy + dy, ink)
+  }
+}
+
+fn hash(n i64) i64 {
+  mut a = u32(n) + 1
+  a = (a ^ (a >> 16)) * 0x7feb352d
+  a = (a ^ (a >> 15)) * 0x846ca68b
+  rt i64(a ^ (a >> 16))
+}
+
+fn palette() []i64 {
+  rt [
+    0x14172f, 0x1b2041, 0x282947, 0x343150, 0x453b59, 0x574360, 0x6d4c67, 0x86566c,
+    0xa26470, 0xbf7775, 0xd88c7a, 0xe9a184, 0xf6b994, 0xffd6a5, 0xffe6b8, 0xfff0cc,
+    0x101e33, 0x162b40, 0x1a384c, 0x234759, 0x30596a, 0x446c7b, 0x5e808b, 0x85969a,
+    0x171d2c, 0x202838, 0x303443, 0x454251, 0x605565, 0x79616e, 0x99717a, 0xb88280,
+    0x202236, 0x413747, 0x74616b, 0xab9693, 0xdacab4, 0xf4dfb9, 0x823f4b, 0xbf5e57,
+    0xe88b6d, 0xffc478, 0xffe8a4, 0xffffcc, 0xf2bb98, 0xf6cca0, 0xe8b393, 0xe0a68d,
+    0x293d48, 0x354c53, 0x506365, 0x6d7972, 0x899277, 0xa5a47f, 0x293142, 0x384459,
+    0x746575, 0x8c7379, 0xa5817e, 0xc09381, 0xd7ac89, 0xe7be96, 0xf3d1a2, 0xffe6aa
+  ]
+}
+
+fn sky(mut c Canvas) {
+  // The afterglow bows upward toward the moon. A small ordered dither softens each contour.
+  lp x in 0..c.w {
+    let distance = f64(x - 89) / 140.0
+    let glow = 7.0 * exp(-(distance * distance))
+    lp y in 0..116 {
+      let level = ((f64(y) + glow) * 13.0) / 116.0
+      let band = i64(level)
+      let threshold = (2 * (x % 2)) + ((y + x) % 2)
+      let fraction = level - f64(band)
+      mut ink = band
+      if fraction > 0.62 + (0.10 * f64(threshold)) { ink = band + 1 }
+      c.pixels[(y * c.w) + x] = u8(ink)
+    }
+  }
+  lp i in 0..100 {
+    let x = hash(i) % c.w
+    let y = hash(i + 100) % 72
+    dot(c, x, y, u8(4 + (hash(i + 15) % 5)))
+    if i % 21 == 0 {
+      span(c, x - 1, x + 2, y, 7)
+      dot(c, x, y - 1, 6)
+      dot(c, x, y, 13)
+    }
+  }
+  disc(c, 89, 49, 21, 44)
+  disc(c, 89, 48, 20, 45)
+  disc(c, 88, 47, 19, 14)
+  disc(c, 82, 44, 5, 45)
+  disc(c, 85, 48, 4, 45)
+  disc(c, 96, 38, 3, 45)
+  span(c, 92, 99, 55, 45)
+  span(c, 94, 98, 56, 45)
+}
+
+fn cloudbank(mut c Canvas, x i64, y i64, w i64, h i64, seed i64) {
+  lp i in 0..w {
+    let t = f64(i) / f64(w)
+    let lumps = 0.69 + (0.19 * cos((t * 15.0) + f64(seed))) + (0.12 * sin(t * 34.0))
+    let thick = i64(f64(h) * sin(t * 3.14159) * lumps)
+    let base = y + i64(1.7 * sin((t * 6.0) + f64(seed)))
+    let tone = max(1, ((y * 13) / 116) - 2)
+    lp j in 0..thick { dot(c, x + i, base - j, u8(tone)) }
+    if thick > 3 && i % 19 > 2 { dot(c, x + i, base + 1, u8(tone + 3)) }
+  }
+}
+
+fn clouds(mut c Canvas, phase f64) {
+  let drift = i64(round(3.0 * sin(phase)))
+  cloudbank(c, -20 + drift, 29, 86, 7, 3)
+  cloudbank(c, 146 + drift, 35, 91, 6, 9)
+  cloudbank(c, 323 + drift, 47, 76, 8, 1)
+  cloudbank(c, 57 - drift, 64, 59, 5, 6)
+  cloudbank(c, -13 - drift, 84, 79, 7, 3)
+  cloudbank(c, 145 - drift, 82, 55, 5, 8)
+  cloudbank(c, 185 - drift, 93, 82, 4, 2)
+}
+
+fn far_coast(mut c Canvas) {
+  lp x in 0..c.w {
+    let xx = f64(x)
+    let ridge = (5.0 * sin(xx * 0.041)) + (2.5 * sin(xx * 0.102)) + sin(xx * 0.27)
+    let height = max(0, i64((10.0 - (xx * 0.072)) + ridge))
+    lp y in 116 - height..116 { dot(c, x, y, 29) }
+    let near = max(0, i64((9.0 - (xx * 0.12)) + (3.0 * cos(xx * 0.092))))
+    lp y in 116 - near..116 { dot(c, x, y, 27) }
+  }
+}
+
+fn water(mut c Canvas, phase f64) {
+  lp y in 116..c.h {
+    let d = y - 116
+    let ink = max(17, 22 - (d / 14))
+    span(c, 0, c.w, y, u8(ink))
+    let sway = sin((f64(d) * 0.43) + phase)
+    let glint_x = 89 + i64((3.0 + (f64(d) * 0.09)) * sway)
+    let spread = 11 + (d / 3)
+    // Each wavelet keeps its identity as its crest brightens and travels.
+    lp i in 0..34 {
+      let seed = (y * 71) + i
+      let angle = phase + (f64(hash(seed) % 628) / 100.0)
+      let x = ((hash(seed + 900) % (c.w + 28)) - 14) + i64((1.0 + (f64(d) * 0.045)) * sin(angle))
+      let crest = cos(angle)
+      let len = 2 + (hash(seed + 301) % (3 + (d / 7)))
+      if crest > -0.5 {
+        mut tone = ink + 1
+        if crest < 0.0 { tone = ink - 1 }
+        span(c, x, x + len, y, u8(tone))
+      }
+    }
+    lp j in 0..3 {
+      let seed = (d * 3) + j
+      let dx = (hash(seed + 721) % (2 * spread)) - spread
+      let flash = sin(phase + (f64(hash(seed + 24) % 628) / 100.0))
+      if flash > -0.45 {
+        let len = 1 + (hash(seed + 992) % (4 + (d / 8)))
+        mut tone u8 = 31
+        if abs(dx) < spread / 2 && flash > 0.0 { tone = 47 }
+        if abs(dx) < spread / 3 && flash > 0.6 { tone = 44 }
+        span(c, glint_x + dx, glint_x + dx + len, y, tone)
+      }
+    }
+  }
+}
+
+// The low beam opens into a narrow fan as the lantern turns toward the sea.
+fn beam(mut c Canvas, phase f64) {
+  let sweep = -cos(phase)
+  let reach = i64(283.0 * sweep)
+  if abs(reach) < 3 { rt }
+  let dx = f64(reach)
+  let dither = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5]
+  lp i in 1..abs(reach) {
+    let x = 281 + i64((f64(i) * dx) / abs(dx))
+    if x < 0 || x >= c.w { ct }
+    let t = f64(i) / abs(dx)
+    let axis = 60.0 + ((3.0 + (2.0 * sin(phase))) * t)
+    let width = 1.4 + (11.0 * t)
+    lp y in i64(axis - width)..i64(axis + width) + 1 {
+      let edge = abs(f64(y) - axis) / width
+      let light = (1.0 - edge) * (1.0 - (0.72 * t))
+      let grain = f64(dither[((y % 4) * 4) + (x % 4)]) / 16.0
+      if light > 0.06 + (0.32 * grain) {
+        let idx = (y * c.w) + x
+        let old = c.pixels[idx]
+        if old < 13 {
+          let warmth = max(0, i64(old) - 5) + i64(3.0 * light)
+          c.pixels[idx] = u8(56 + min(7, warmth))
+        }
+      }
+    }
+  }
+}
+
+// A moored gaff cutter rolls gently. Its reflection breaks into short strokes on the swell.
+fn cutter(mut c Canvas, phase f64) {
+  let x = 150 + i64(round(2.0 * sin(phase)))
+  let y = 141 + i64(round(sin(phase * 2.0)))
+  let tip = x + i64(round(1.5 * cos(phase)))
+  lp i in 0..8 {
+    let shift = i64(2.0 * sin(phase + f64(i)))
+    let len = max(2, 10 - i)
+    span(c, (x + shift) - len, x + shift + len, y + 3 + (i * 2), 20)
+    if i % 2 == 0 { span(c, (x + shift) - 3, x + shift + 1, y + 3 + (i * 2), 30) }
+  }
+  facet(c, [tip - 1,y - 22, x - 1,y - 6, x - 12,y - 5, x - 7,y - 17], 39)
+  line(c, x - 7, y - 17, tip - 1, y - 22, 40)
+  line(c, x - 9, y - 9, x - 2, y - 12, 38)
+  facet(c, [tip + 2,y - 19, x + 12,y - 5, x + 2,y - 7], 35)
+  line(c, tip + 2, y - 19, x + 12, y - 5, 37)
+  line(c, tip, y - 25, x, y - 2, 33)
+  span(c, tip + 1, tip + 5, y - 24, 40)
+  facet(c, [x - 14,y - 4, x + 15,y - 4, x + 9,y, x - 9,y], 24)
+  span(c, x - 12, x + 13, y - 4, 35)
+  span(c, x - 12, x + 10, y + 1, 23)
+}
+
+fn birds(mut c Canvas, phase f64) {
+  lp i in 0..4 {
+    let x = 187 + (i * 10) + i64(4.0 * sin(phase))
+    let y = (72 - (i * 2)) + i64(2.0 * sin(phase + f64(i)))
+    let wing = i64(round(1.5 * sin((phase * 3.0) + f64(i))))
+    line(c, x - 3, y - wing, x, y, 4)
+    line(c, x, y, x + 3, y - wing - 1, 4)
+  }
+}
+
+fn headland(mut c Canvas, phase f64) {
+  // Bedding planes follow the headland down to its broken waterline.
+  facet(c, [199,179, 211,158, 234,151, 244,136, 255,130, 262,115,
+            275,109, 301,110, 327,103, 352,101, 384,96, 384,216, 199,216], 25)
+  facet(c, [199,179, 212,158, 240,151, 234,158, 213,165], 28)
+  facet(c, [213,165, 234,158, 221,174, 202,181], 26)
+  facet(c, [230,155, 244,136, 267,127, 254,143], 29)
+  facet(c, [236,152, 254,143, 245,153, 226,164], 27)
+  facet(c, [253,131, 262,115, 284,113, 274,120], 30)
+  facet(c, [253,132, 274,120, 267,131, 245,140], 27)
+  facet(c, [265,132, 288,117, 300,116, 281,131, 272,147, 254,158], 26)
+  facet(c, [220,179, 249,160, 257,157, 238,175], 27)
+  facet(c, [250,152, 278,134, 272,141, 246,162], 28)
+  facet(c, [266,114, 275,109, 301,110, 326,103, 354,101, 384,96,
+            384,103, 337,108, 304,117, 281,115], 50)
+  line(c, 269, 113, 280, 110, 53)
+  line(c, 304, 112, 338, 104, 52)
+  // Boulder silhouettes and broken foam lines at the foot of the cliff.
+  facet(c, [142,181, 149,175, 157,174, 165,181], 26)
+  span(c, 148, 157, 175, 29)
+  span(c, 137, 167, 182, 22)
+  facet(c, [163,188, 171,179, 185,176, 200,188], 25)
+  line(c, 169, 181, 184, 176, 27)
+  span(c, 157, 193, 189, 21)
+  facet(c, [190,182, 204,170, 214,168, 229,179, 223,192, 191,194], 24)
+  span(c, 185, 204, 194, 20)
+  lp i in 0..3 {
+    let ebb = i64(2.0 * sin(phase + f64(i)))
+    let x = 138 + (i * 21) + ebb
+    let y = 181 + (i * 6)
+    span(c, x, x + 7, y, 23)
+    span(c, x + 8, x + 13, y + 1, 21)
+  }
+}
+
+fn lighthouse(mut c Canvas, phase f64) {
+  // Keeper's cottage, roof flashing, chimney and warm west-facing windows.
+  box(c, 298, 98, 324, 110, 34)
+  facet(c, [298,98, 306,90, 314,98, 314,110, 298,110], 36)
+  facet(c, [294,99, 305,88, 325,88, 333,98, 312,98, 305,91], 38)
+  line(c, 295, 98, 305, 88, 40)
+  box(c, 318, 84, 321, 91, 33)
+  box(c, 317, 84, 322, 85, 38)
+  box(c, 301, 101, 305, 106, 33)
+  box(c, 302, 102, 304, 105, 41)
+  box(c, 308, 101, 311, 110, 32)
+  box(c, 318, 101, 322, 105, 39)
+  // Tapered stone tower with one vermilion band and a shaded eastern face.
+  facet(c, [276,69, 286,69, 292,112, 270,112], 36)
+  facet(c, [283,69, 286,69, 292,112, 284,112], 34)
+  facet(c, [276,77, 287,77, 289,89, 274,89], 39)
+  facet(c, [284,77, 287,77, 289,89, 285,89], 38)
+  line(c, 276, 76, 286, 76, 40)
+  box(c, 278, 94, 281, 99, 33)
+  box(c, 278, 94, 279, 97, 41)
+  box(c, 277, 104, 282, 112, 33)
+  box(c, 278, 105, 280, 112, 32)
+  span(c, 272, 276, 108, 35)
+  span(c, 274, 278, 99, 35)
+  span(c, 275, 278, 84, 40)
+  facet(c, [270,66, 292,66, 286,72, 276,72], 33)
+  box(c, 275, 56, 287, 65, 34)
+  box(c, 276, 57, 286, 64, 41)
+  box(c, 279, 57, 283, 64, 42)
+  if cos(phase) > 0.15 { box(c, 279, 59, 284, 62, 43) }
+  lp x in 0..3 { box(c, 275 + (5 * x), 56, 276 + (5 * x), 65, 33) }
+  box(c, 269, 65, 293, 67, 32)
+  line(c, 269, 62, 292, 62, 33)
+  lp x in 0..5 {
+    dot(c, 270 + (5 * x), 63, 33)
+    dot(c, 270 + (5 * x), 64, 33)
+  }
+  facet(c, [272,56, 281,49, 290,56], 38)
+  line(c, 273, 55, 281, 49, 40)
+  box(c, 272, 55, 291, 57, 32)
+  line(c, 281, 46, 281, 50, 33)
+}
+
+fn foreground(mut c Canvas) {
+  facet(c, [112,216, 130,208, 144,208, 156,199, 183,196, 191,189,
+            215,185, 231,170, 251,166, 266,157, 284,157, 296,145,
+            324,142, 344,132, 361,129, 384,118, 384,216], 24)
+  // Salt grass catches the last light on the nearest ridge.
+  lp i in 0..115 {
+    let x = 125 + (hash(i + 570) % 260)
+    let slope = 214 - (((x - 125) * 85) / 260)
+    let y = slope + (hash(i + 603) % 20)
+    let h = 2 + (hash(i + 394) % 10)
+    line(c, x, y, x + (h / 3), y - h, 48)
+    if i % 6 == 0 {
+      line(c, x + 1, y - 2, x - 2, y - h, 49)
+      dot(c, x + (h / 3), y - h, 51)
+    }
+  }
+  // Sea thrift in the foreground: clustered florets on wind-bent stems.
+  lp i in 0..54 {
+    let x = 219 + (hash(i + 1431) % 175)
+    let base = (c.h + 5) - (hash(i + 1957) % 14)
+    let h = 6 + (hash(i + 2038) % 26)
+    let lean = h / 4
+    let bud = x + lean
+    line(c, x, base, bud, base - h, 49)
+    line(c, x + 1, base - 4, x - 4, base - (h / 2), 48)
+    if i % 3 == 0 {
+      span(c, bud - 2, bud + 3, base - h, 29)
+      span(c, bud - 1, bud + 2, base - h - 1, 30)
+      dot(c, bud - 1, base - h - 2, 31)
+    }
+  }
+}
+
+// GIF LZW codes are packed least-significant bit first. Writes can cross two byte boundaries.
+fn put_code(mut packed []u8, bit i64, code i64, width i64) i64 {
+  let i = bit / 8
+  let word = code << (bit % 8)
+  packed[i] = packed[i] | u8(word)
+  packed[i + 1] = packed[i + 1] | u8(word >> 8)
+  packed[i + 2] = packed[i + 2] | u8(word >> 16)
+  rt bit + width
+}
+
+fn copy_bytes(mut dst []u8, pos i64, src str) i64 {
+  lp i, ch in src { dst[pos + i] = ch }
+  rt pos + src.len
+}
+
+fn le16(mut dst []u8, pos i64, value i64) {
+  dst[pos] = u8(value)
+  dst[pos + 1] = u8(value >> 8)
+}
+
+fn gif_header(mut dst []u8, c Canvas) i64 {
+  mut pos = copy_bytes(dst, 0, "GIF89a")
+  le16(dst, pos, c.w)
+  le16(dst, pos + 2, c.h)
+  pos = copy_bytes(dst, pos + 4, "\xf5\0\0")
+  lp rgb in palette() {
+    dst[pos] = u8(rgb >> 16)
+    dst[pos + 1] = u8(rgb >> 8)
+    dst[pos + 2] = u8(rgb)
+    pos = pos + 3
+  }
+  rt copy_bytes(dst, pos, "\x21\xff\x0bNETSCAPE2.0\x03\x01\0\0\0")
+}
+
+fn gif_frame(mut dst []u8, start i64, c Canvas) i64 {
+  // 64 palette indices, CLEAR = 64, END = 65. Each edge extends a prefix by one pixel.
+  mut edges = []i16(4096 * 64)
+  mut used = []i64(4096)
+  mut packed = []u8((c.pixels.len * 2) + 8)
+  mut width = 7
+  mut next = 66
+  mut bit = put_code(packed, 0, 64, width)
+  mut prefix = i64(c.pixels[0])
+  lp i in 1..c.pixels.len {
+    let symbol = i64(c.pixels[i])
+    let edge = (prefix * 64) + symbol
+    let code = edges[edge]
+    if code != 0 {
+      prefix = i64(code)
+      ct
+    }
+    bit = put_code(packed, bit, prefix, width)
+    if next < 4096 {
+      edges[edge] = i16(next)
+      used[next] = edge
+      if next == (1 << width) { width = width + 1 }
+      next = next + 1
+    } el {
+      bit = put_code(packed, bit, 64, width)
+      lp k in 66..next { edges[used[k]] = 0 }
+      width = 7
+      next = 66
+    }
+    prefix = symbol
+  }
+  bit = put_code(packed, bit, prefix, width)
+  if width < 12 && next == (1 << width) { width = width + 1 }
+  bit = put_code(packed, bit, 65, width)
+  let size = (bit + 7) / 8
+
+  // Keep the frame for eight hundredths of a second, then replace it completely.
+  mut pos = copy_bytes(dst, start, "\x21\xf9\x04\x04\x08\0\0\0\x2c\0\0\0\0")
+  le16(dst, pos, c.w)
+  le16(dst, pos + 2, c.h)
+  pos = copy_bytes(dst, pos + 4, "\0\x06")
+  mut read = 0
+  lp read < size {
+    let n = min(255, size - read)
+    dst[pos] = u8(n)
+    lp j in 0..n { dst[pos + 1 + j] = packed[read + j] }
+    pos = pos + 1 + n
+    read = read + n
+  }
+  dst[pos] = 0
+  rt pos + 1
+}
+
+fn main() !v {
+  let argv = args()
+  if argv.len > 1 { rt err("usage: nightwatch [output.gif]") }
+  mut path = "nightwatch.gif"
+  if argv.len == 1 { path = argv[0] }
+  let w = 384
+  let h = 216
+  let frames = 64
+  let c = Canvas{w: w, h: h, pixels: []u8(w * h)}
+  mut sea_sky = Canvas{w: w, h: h, pixels: []u8(w * h)}
+  sky(sea_sky)
+  mut file = []u8(256 + (frames * ((2 * w * h) + 64)))
+  mut end = gif_header(file, c)
+  lp frame in 0..frames {
+    @arena {
+      mut scene = c
+      lp i in 0..w * 116 { scene.pixels[i] = sea_sky.pixels[i] }
+      let phase = (6.283185307179586 * f64(frame)) / f64(frames)
+      clouds(scene, phase)
+      far_coast(scene)
+      water(scene, phase)
+      beam(scene, phase)
+      birds(scene, phase)
+      cutter(scene, phase)
+      headland(scene, phase)
+      lighthouse(scene, phase)
+      foreground(scene)
+      end = gif_frame(file, end, scene)
+    }
+  }
+  file[end] = 0x3b
+  write_file(path, str(file[..end + 1]))?
+  print(path, "384x216 / 64 frames")
+}

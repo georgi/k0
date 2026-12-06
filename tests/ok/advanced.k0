@@ -1,0 +1,144 @@
+en Kind { Num, Op }
+
+st Tok {
+  kind Kind
+  text str
+  val i64
+}
+
+st Tree {
+  name str
+  kids []Tree
+  tag ?str
+}
+
+st Pt { x i64, y i64 }
+
+fn lex(s str) ![]Tok {
+  mut out = []Tok()
+  mut i = 0
+  lp i < s.len {
+    let c = s[i]
+    if c == ' ' {
+      i = i + 1
+      ct
+    }
+    if c >= '0' && c <= '9' {
+      mut j = i
+      lp j < s.len && s[j] >= '0' && s[j] <= '9' { j = j + 1 }
+      push(out, Tok{kind: Kind.Num, text: s[i..j], val: atoi(s[i..j])?})
+      i = j
+    } el if c == '+' || c == '*' {
+      push(out, Tok{kind: Kind.Op, text: s[i..i + 1], val: 0})
+      i = i + 1
+    } el {
+      rt err("bad_char")
+    }
+  }
+  rt ok(out)
+}
+
+// evaluates "a + b * c" with normal precedence, no parentheses in the input
+fn eval(toks []Tok) !i64 {
+  if toks.len == 0 { rt err("empty") }
+  mut sum = 0
+  mut prod = 1
+  mut want_num = true
+  lp t in toks {
+    if want_num {
+      if t.kind != Kind.Num { rt err("expected_num") }
+      prod = prod * t.val
+    } el if t.text == "+" {
+      sum = sum + prod
+      prod = 1
+    }
+    want_num = !want_num
+  }
+  if want_num { rt err("trailing_op") }
+  rt ok(sum + prod)
+}
+
+fn calc(s str) !i64 {
+  rt eval(lex(s)?)
+}
+
+fn depth(t Tree) i64 {
+  mut d = 0
+  lp k in t.kids { d = max(d, depth(k)) }
+  rt d + 1
+}
+
+fn leaf(name str) Tree {
+  rt Tree{name: name, kids: []Tree(), tag: none}
+}
+
+fn find_pt(ps []Pt, x i64) ?Pt {
+  lp p in ps {
+    if p.x == x { rt some(p) }
+  }
+  rt none
+}
+
+fn collatz(n i64) i64 {
+  mut steps = 0
+  mut x = n
+  lp {
+    if x == 1 { bk }
+    if x % 2 == 0 { x = x / 2 } el { x = (3 * x) + 1 }
+    steps = steps + 1
+  }
+  rt steps
+}
+
+fn main() !v {
+  print(calc("2 + 3 * 4")?, calc("10 * 10 + 1")?)
+  print(calc("2 +").err, calc("2 $ 3").err, calc("").err)
+  print(calc("1 + 1")? + calc("2 * 2")?)
+
+  mut root = leaf("root")
+  mut mid = leaf("mid")
+  push(mid.kids, leaf("deep"))
+  mid.tag = some("m")
+  push(root.kids, mid)
+  push(root.kids, leaf("side"))
+  print(depth(root), root.kids[0].kids[0].name, or(root.kids[0].tag, "-"), or(root.tag, "-"))
+  root.kids[1].name = "renamed"
+  print(root.kids[1].name)
+
+  let ps = [Pt{x: 1, y: 10}, Pt{x: 2, y: 20}]
+  let f = find_pt(ps, 2)
+  print(f.ok, f.val.y, find_pt(ps, 9).ok)
+  mut opts = []?Pt()
+  push(opts, f)
+  push(opts, none)
+  print(opts[0].ok, opts[1].ok)
+
+  mut groups = map<str,[]i64>()
+  groups["even"] = []i64()
+  groups["odd"] = []i64()
+  lp i in 0..7 {
+    if i % 2 == 0 { push(groups["even"], i) } el { push(groups["odd"], i) }
+  }
+  print(groups["even"].len, groups["odd"].len, groups["odd"][2])
+
+  mut nested = map<str,map<Kind,i32>>()
+  nested["a"] = map<Kind,i32>()
+  nested["a"][Kind.Op] = 5
+  print(nested["a"][Kind.Op], has(nested["a"], Kind.Num))
+
+  mut byid = map<i64,Pt>()
+  lp p in ps { byid[p.x] = p }
+  byid[2].y = 99
+  print(byid[2].y, byid.len)
+
+  print(collatz(27))
+  let a = args()
+  print(a.len, a[0], a[1])
+  mut total u8 = 0
+  lp i in 0..300 { total = total + 1 }
+  print(total)
+  let h u32 = 2166136261
+  print((h ^ 97) * 16777619)
+  let w = write_file("/tmp/k0_test.txt", "line1\nline2\n")
+  print(w.ok, read_file("/tmp/k0_test.txt")?.len, read_file("/nonexistent/x").err)
+}

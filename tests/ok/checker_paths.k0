@@ -1,0 +1,37 @@
+st Red { shade i64 }
+en Color { Red, Blue }
+
+fn choose(c Color) i64 {
+  if c == Color.Red {
+    let r = Red{shade: 7}
+    rt r.shade
+    print("unreachable")
+  } el {
+    rt 2
+  }
+  print("unreachable")
+}
+
+fn from_loop() i64 {
+  lp {
+    rt 3
+    bk
+  }
+}
+
+fn fallback(r !i64) !i64 {
+  rt err(r.err)
+}
+
+fn count(items ![]str) !i64 {
+  @arena {
+    let n = items?.len
+    rt ok(n)
+  }
+}
+
+fn main() {
+  let items ![]str = ok(["a", "b"])
+  let failure !i64 = err("missing")
+  print(choose(Color.Red), choose(Color.Blue), from_loop(), count(items).val, fallback(failure).err)
+}

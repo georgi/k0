@@ -1,0 +1,21 @@
+st P { x i32, y i32 }
+en Color { Red, Green }
+fn f(a i32) i32 { rt a }
+fn g() !i32 { rt 5 }
+fn h() ?i32 { rt 5 }
+fn main() {
+  let a i32 = 1
+  let b f64 = 2.5
+  let c = a + b
+  let d = f(b)
+  let s str = a
+  let e = undefined_name
+  let cnt = 3
+  let k = cnt + cmt
+  let p = P{x: 1}
+  let q = P{x: 1, y: 2, z: 3}
+  print(p.w, q.x)
+  let col = Color.Blue
+  f(1, 2)
+  fooo(1)
+}

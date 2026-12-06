@@ -1,0 +1,1 @@
+{"trap":"slice_oob","line":3,"msg":"slice 1..9223372036854775807, len 3","stack":[{"fn":"main","line":3}]}

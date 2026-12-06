@@ -1,0 +1,30 @@
+// Sieve of Eratosthenes. Usage: k0 run examples/primes.k0 100
+fn sieve(n i64) []i64 {
+  mut is = []b(n + 1)
+  mut out = []i64()
+  lp i in 2..n + 1 {
+    if !is[i] {
+      push(out, i)
+      mut j = i * i
+      lp j <= n {
+        is[j] = true
+        j = j + i
+      }
+    }
+  }
+  rt out
+}
+
+fn main() !v {
+  let a = args()
+  let n = atoi(or(get_arg(a, 0), "50"))?
+  let ps = sieve(n)
+  lp p in ps { write(p, " ") }
+  print()
+  print(ps.len, "primes up to", n)
+}
+
+fn get_arg(a []str, i i64) ?str {
+  if i < a.len { rt some(a[i]) }
+  rt none
+}

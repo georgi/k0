@@ -1,0 +1,14 @@
+// Counts words from stdin. Usage: k0 run examples/wordfreq.k0 < file.txt
+fn main() {
+  mut counts = map<str,i64>()
+  lp {
+    let line = readln()
+    if !line.ok { bk }
+    lp w in split(trim(line.val), " ") {
+      if w.len > 0 { counts[w] = or(get(counts, w), 0) + 1 }
+    }
+  }
+  mut words = keys(counts)
+  sort(words)
+  lp w in words { print(w, counts[w]) }
+}

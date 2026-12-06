@@ -1,0 +1,9 @@
+42
+false bad_int
+false negative 0
+4 -1
+true 12 false
+false dflt
+2.5 bad_int
+{"error":"flag_off"}
+rc=1

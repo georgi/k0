@@ -1,0 +1,7 @@
+{"code":"E013","line":20,"col":15,"msg":"bad_type","got":"[]v"}
+{"code":"E019","line":2,"col":4,"msg":"recursive_struct","name":"Recursive"}
+{"code":"E020","line":8,"col":17,"msg":"arena_escape","name":"items"}
+{"code":"E025","line":16,"col":10,"msg":"err_not_literal","got":"record.err"}
+{"code":"E012","line":21,"col":16,"msg":"bad_operand","op":"some","type":"v"}
+{"code":"E009","line":23,"col":9,"msg":"unknown_field","name":"er","type":"?i64"}
+{"code":"E009","line":25,"col":9,"msg":"unknown_field","name":"va","type":"!v"}

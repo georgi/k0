@@ -1,0 +1,26 @@
+st Record { err str }
+st Recursive { value Recursive }
+
+fn no_value() {}
+
+fn checked_alias(items ?[]str) ?i64 {
+  @arena {
+    let alias = items?
+    print(alias.len)
+  }
+  rt none
+}
+
+fn checked_error() !v {
+  let record = Record{err: "static text"}
+  rt err(record.err)
+}
+
+fn main() {
+  let items = []v()
+  let option = some(no_value())
+  let number ?i64 = none
+  print(number.er)
+  let result !v = ok()
+  print(result.va)
+}

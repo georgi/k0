@@ -1,0 +1,16 @@
+// A draft with typed holes. Run: k0 check examples/holes.k0
+st Account {
+  owner str
+  cents i64
+}
+
+fn deposit(a Account, cents i64) !Account {
+  if cents <= 0 { rt err(??) }
+  rt ok(Account{owner: a.owner, cents: ??})
+}
+
+fn main() !v {
+  let a = Account{owner: "kim", cents: 500}
+  let b = deposit(a, ??)?
+  print(b.owner, b.cents)
+}

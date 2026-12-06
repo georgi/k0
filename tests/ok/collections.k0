@@ -1,0 +1,73 @@
+st Item {
+  name str
+  qty i64
+}
+
+fn total(items []Item) i64 {
+  mut t = 0
+  lp it in items { t = t + it.qty }
+  rt t
+}
+
+fn squares(n i64) []i64 {
+  mut out = []i64()
+  lp i in 0..n { push(out, i * i) }
+  rt out
+}
+
+fn fill(mut xs []i64, v i64) {
+  lp i in 0..xs.len { xs[i] = v }
+}
+
+fn main() {
+  mut xs = [3, 1, 2]
+  push(xs, 9)
+  xs[0] = 5
+  print(xs.len, xs[0], xs[3], pop(xs), xs.len)
+  sort(xs)
+  lp i, x in xs { write(i, ":", x, " ") }
+  print()
+  let sq = squares(6)
+  let mid = sq[1..4]
+  print(mid.len, mid[0], mid[2])
+  mut z = []i64(3)
+  fill(z, 7)
+  print(z[0], z[1], z[2])
+  let items = [Item{name: "a", qty: 2}, Item{name: "b", qty: 5}]
+  print(total(items), items[1].name)
+  mut grid = [][]i64()
+  lp r in 0..3 {
+    mut row = []i64(3)
+    lp c in 0..3 { row[c] = r * c }
+    push(grid, row)
+  }
+  grid[2][2] = 99
+  print(grid[1][2], grid[2][2], grid.len)
+
+  mut m = map<str,i64>()
+  m["one"] = 1
+  m["two"] = 2
+  m["three"] = 3
+  m["two"] = 22
+  print(m.len, m["two"], has(m, "one"), has(m, "zip"), or(get(m, "zip"), -1))
+  del(m, "one")
+  lp k, v in m { write(k, "=", v, " ") }
+  print()
+  let ks = keys(m)
+  print(ks.len, ks[0])
+  mut counts = map<i32,i32>()
+  lp i in 0..1000 {
+    let k = i32(i % 7)
+    counts[k] = or(get(counts, k), 0) + 1
+  }
+  print(counts.len, counts[0], counts[6])
+  let words = split("the quick brown fox", " ")
+  print(words.len, words[2], join(words, "-"), trim("  pad  "), find("hello", "ll"))
+  mut names = ["pear", "apple", "fig"]
+  sort(names)
+  print(join(names, ","))
+  lp ch in "abc" { write(ch, " ") }
+  print()
+  let bs = bytes("hi")
+  print(bs.len, bs[0], str(bs))
+}

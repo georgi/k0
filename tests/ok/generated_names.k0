@@ -1,0 +1,30 @@
+en Key { First, Some_Value }
+en Key_Some { Value }
+en Key_User { Other }
+st Slice_i64 { num i64 }
+st Opt_i64 { num i64 }
+st Res_i64 { num i64 }
+st Part { num i64 }
+st User_Part { num i64 }
+st _A { math_errhandling i64 }
+
+fn strcoll() i64 { rt 1 }
+fn Key_First() i64 { rt 2 }
+fn echo_name(math_errhandling i64) i64 { rt math_errhandling }
+
+fn main() {
+  let xs = [Slice_i64{num: 3}]
+  let ys = [[i64(4)]]
+  let opts = [Opt_i64{num: 5}]
+  let opt = some(i64(6))
+  let want = [Res_i64{num: 7}, Res_i64{num: 8}]
+  mut a = [_A{math_errhandling: 0}]
+  let math_errhandling = 9
+  let strtod = echo_name(math_errhandling)
+  a[0].math_errhandling = strtod
+  let m = some(map<Key,User_Part>())
+  let n = some(map<Key_User,Part>())
+  print(strcoll(), Key_First(), Key.First, Key.Some_Value, Key_Some.Value)
+  print(xs[0].num, ys[0][0], opts[0].num, opt.val, want[1].num, a[0].math_errhandling)
+  print(m.val.len, n.val.len)
+}

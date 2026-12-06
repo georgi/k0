@@ -1,0 +1,18 @@
+st Node { next ?Node }
+st A { b B }
+st B { a A }
+fn dup() {}
+fn dup() {}
+fn print() {}
+fn bad(x Foo) Strr { rt x }
+fn p() !i32 {
+  let o ?i32 = none
+  let v = o?
+  let e = err("x")
+  rt err("a" + "b")
+}
+fn q() {
+  let r = p()?
+  rt 5
+  1 + 2
+}

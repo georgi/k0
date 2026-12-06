@@ -1,0 +1,1 @@
+{"trap":"unwrap_err","line":3,"msg":"result is err: boom","stack":[{"fn":"main","line":3}]}

@@ -1,0 +1,11 @@
+fn third(xs []i64) i64 {
+  rt xs[2]
+}
+fn outer(xs []i64) i64 {
+  let a = 1
+  rt third(xs) + a
+}
+fn main() {
+  print("before")
+  print(outer([1, 2]))
+}

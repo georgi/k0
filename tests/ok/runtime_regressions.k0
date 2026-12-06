@@ -1,0 +1,18 @@
+fn tail(xs []i64) []i64 {
+  rt xs[1..]
+}
+
+fn main() {
+  let xs = tail([1, 2, 3])
+  print(xs.len, xs[0], xs[1], "abc"[1..])
+  print(atof("\t1").ok, atof("\n1").ok, atof("\r1").ok, atof("1 ").ok)
+  let low = -128.75
+  print(i8(low), u8(-0.75))
+  let n = atof("nan").val
+  mut ys = [n, 3.0, -2.0, n, 1.0]
+  sort(ys)
+  print(ys[0], ys[1], ys[2], ys[3] != ys[3], ys[4] != ys[4])
+  let empty = []str(1)
+  let fields = split(empty[0], ",")
+  print(fields.len, fields[0].len)
+}

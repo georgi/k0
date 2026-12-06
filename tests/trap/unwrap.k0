@@ -1,0 +1,4 @@
+fn f() !i64 { rt err("boom") }
+fn main() {
+  print(f().val)
+}

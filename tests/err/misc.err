@@ -1,0 +1,13 @@
+{"code":"E006","line":5,"col":4,"msg":"redefined","name":"dup"}
+{"code":"E006","line":6,"col":4,"msg":"redefined","name":"print"}
+{"code":"E013","line":7,"col":10,"msg":"unknown_type","got":"Foo"}
+{"code":"E013","line":7,"col":15,"msg":"unknown_type","got":"Strr"}
+{"code":"E019","line":1,"col":4,"msg":"recursive_struct","name":"Node"}
+{"code":"E019","line":2,"col":4,"msg":"recursive_struct","name":"A"}
+{"code":"E021","line":1,"col":1,"msg":"no_main","fix":"fn main() {\n}"}
+{"code":"E015","line":10,"col":11,"msg":"bad_try","got":"?i32","fn_returns":"!i32"}
+{"code":"E016","line":11,"col":11,"msg":"no_context","got":"err"}
+{"code":"E025","line":12,"col":10,"msg":"err_not_literal","got":"\"a\" + \"b\""}
+{"code":"E015","line":15,"col":11,"msg":"bad_try","got":"!i32","fn_returns":"v"}
+{"code":"E034","line":16,"col":6,"msg":"unexpected_return_value","got":"5"}
+{"code":"E033","line":17,"col":3,"msg":"unused_value","got":"1 + 2"}

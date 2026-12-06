@@ -1,0 +1,18 @@
+fn f(a i32) i32 { rt a }
+fn g() !i32 { rt ok(5) }
+fn main() {
+  let a i32 = 1
+  let n i32 = g()
+  a = 5
+  let t = len("abc")
+  let u u8 = 300
+  let w = none
+  let z = "a" - "b"
+  if a { print(1) }
+  g()
+  let i8 = 3
+  print(prnt)
+}
+fn nort() i32 {
+  let x = 1
+}

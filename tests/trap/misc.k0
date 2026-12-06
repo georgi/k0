@@ -1,0 +1,11 @@
+fn main() {
+  let s = "abc"
+  let xs = [1, 2, 3]
+  let a = xs[1..]
+  assert(a.len == 2)
+  let big = 1e30
+  if a.len == 3 { print(i32(big)) }
+  if a.len == 4 { print(1 << 64) }
+  if a.len == 5 { panic("no") }
+  print(s[1..9])
+}

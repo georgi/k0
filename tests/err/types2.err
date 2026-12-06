@@ -1,0 +1,11 @@
+{"code":"E005","line":5,"col":15,"msg":"type_mismatch","expected":"i32","got":"!i32","fix":"g().val"}
+{"code":"E010","line":6,"col":3,"msg":"immutable","name":"a","fix":"mut a"}
+{"code":"E008","line":7,"col":11,"msg":"unknown_fn","name":"len","fix":"\"abc\".len"}
+{"code":"E035","line":8,"col":14,"msg":"literal_range","type":"u8"}
+{"code":"E016","line":9,"col":11,"msg":"no_context","got":"none"}
+{"code":"E012","line":10,"col":11,"msg":"bad_operand","op":"-","type":"str"}
+{"code":"E005","line":11,"col":6,"msg":"type_mismatch","expected":"b","got":"i32"}
+{"code":"E029","line":12,"col":3,"msg":"unused_result","got":"!i32"}
+{"code":"E006","line":13,"col":7,"msg":"redefined","name":"i8"}
+{"code":"E004","line":14,"col":9,"msg":"undefined","name":"prnt"}
+{"code":"E011","line":18,"col":1,"msg":"missing_return","name":"nort","expected":"i32"}

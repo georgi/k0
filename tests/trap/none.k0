@@ -1,0 +1,4 @@
+fn main() {
+  let o ?i64 = none
+  print(o.val)
+}

@@ -1,0 +1,1 @@
+{"trap":"panic","line":4,"msg":"custom \"msg\"","stack":[{"fn":"main","line":4}]}

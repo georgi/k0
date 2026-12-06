@@ -1,0 +1,31 @@
+st Rec { name str }
+fn store(mut xs []str, s str) { xs[0] = s }
+fn leak() str {
+  @arena {
+    let s = "a" + "b"
+    rt s
+  }
+  rt ""
+}
+fn main() {
+  mut out = ""
+  mut names = ["x"]
+  mut nums = [1]
+  mut m = map<str,i64>()
+  mut r = Rec{name: "n"}
+  @arena {
+    let t = "a" + "b"
+    out = t
+    names[0] = t
+    push(names, t)
+    push(nums, 2)
+    m["k"] = 1
+    store(names, t)
+    r.name = t
+    let alias = names
+    nums[0] = 5
+    print(names[0], names.len, m["k"], has(m, "k"), join(names, ","))
+    lp n in names { print(n) }
+  }
+  print(leak(), out)
+}

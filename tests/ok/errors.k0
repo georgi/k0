@@ -1,0 +1,44 @@
+fn parse_pos(s str) !i64 {
+  let n = atoi(s)?
+  if n < 0 { rt err("negative") }
+  rt ok(n)
+}
+
+fn sum_all(xs []str) !i64 {
+  mut t = 0
+  lp s in xs { t = t + parse_pos(s)? }
+  rt ok(t)
+}
+
+fn first_even(xs []i64) ?i64 {
+  lp x in xs {
+    if x % 2 == 0 { rt some(x) }
+  }
+  rt none
+}
+
+fn twice_first_even(xs []i64) ?i64 {
+  let v = first_even(xs)?
+  rt some(v * 2)
+}
+
+fn check(flag b) !v {
+  if !flag { rt err("flag_off") }
+}
+
+fn main() !v {
+  print(sum_all(["1", "2", "39"]).val)
+  let r = sum_all(["1", "x"])
+  print(r.ok, r.err)
+  let r2 = sum_all(["1", "-4"])
+  print(r2.ok, r2.err, or(r2, 0))
+  print(or(first_even([1, 3, 4]), -1), or(first_even([1, 3]), -1))
+  let t = twice_first_even([5, 6])
+  print(t.ok, t.val, twice_first_even([5]).ok)
+  let o ?str = none
+  print(o.ok, or(o, "dflt"))
+  check(true)?
+  print(atof("2.5").val, atoi("abc").err)
+  check(false)?
+  print("not reached")
+}

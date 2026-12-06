@@ -1,0 +1,38 @@
+st Item { value i64 }
+
+fn fill(mut m map<i64,Item>) i64 {
+  lp i in 1..16 { m[i] = Item{value: i} }
+  rt 10
+}
+
+fn swap(mut tables []map<i64,i64>) i64 {
+  tables[0] = tables[1]
+  rt 1
+}
+
+fn main() {
+  mut m = map<i64,Item>()
+  print(m.len + fill(m))
+  m = map<i64,Item>()
+  m[0] = Item{value: 1}
+  m[0].value = fill(m)
+  print(m[0].value, m.len)
+  m[16] = Item{value: m.len}
+  print(m[16].value)
+
+  mut xs = [41, 1]
+  print(xs[pop(xs)])
+  print(xs.len)
+  mut ys = [41, 1]
+  let before = ys
+  ys[pop(ys)] = 9
+  print(before[1], ys.len)
+
+  mut first = map<i64,i64>()
+  mut second = map<i64,i64>()
+  first[1] = 2
+  second[1] = 3
+  mut tables = [first, second]
+  del(tables[0], swap(tables))
+  print(first.len, second.len)
+}
